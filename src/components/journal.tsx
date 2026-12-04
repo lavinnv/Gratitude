@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { BackupScreen } from '@/components/backup-screen'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { addDays, dayKey, formatDay, formatTime } from '@/lib/day'
@@ -52,6 +53,7 @@ export function Journal() {
   const [draft, setDraft] = useState('')
   const [hint, setHint] = useState<string | null>(null)
   const [pendingDelete, setPendingDelete] = useState<string | null>(null)
+  const [backupOpen, setBackupOpen] = useState(false)
   const areaRef = useRef<HTMLTextAreaElement>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
   const saving = useRef(false)
@@ -169,6 +171,20 @@ export function Journal() {
     areaRef.current?.focus()
   }
 
+  function openBackup() {
+    setPendingDelete(null)
+    setHint(null)
+    setBackupOpen(true)
+  }
+
+  function restoreEntries(next: GratitudeEntry[]) {
+    if (unreadable) return false
+    if (!persistEntries(next)) return false
+    setEntries(next)
+    setUnreadable(false)
+    return true
+  }
+
   function remove(id: string) {
     if (unreadable) return
     if (pendingDelete !== id) {
@@ -184,6 +200,17 @@ export function Journal() {
     setPendingDelete(null)
   }
 
+  if (backupOpen) {
+    return (
+      <BackupScreen
+        entries={entries}
+        unreadable={unreadable}
+        onClose={() => setBackupOpen(false)}
+        onRestore={restoreEntries}
+      />
+    )
+  }
+
   return (
     <div
       className="fixed right-0 left-0 mx-auto flex w-full max-w-lg flex-col bg-background text-foreground"
@@ -197,16 +224,26 @@ export function Journal() {
               <p className="mt-2 text-sm text-muted-foreground">想到就写</p>
             ) : null}
           </div>
-          {viewingToday ? null : (
+          <div className="flex shrink-0 flex-col items-end">
+            {viewingToday ? null : (
+              <Button
+                type="button"
+                variant="ghost"
+                className="h-11 shrink-0 rounded-full px-3 text-base"
+                onClick={() => showDay(today)}
+              >
+                回到今天
+              </Button>
+            )}
             <Button
               type="button"
               variant="ghost"
-              className="h-11 shrink-0 rounded-full px-3 text-base"
-              onClick={() => showDay(today)}
+              className="h-11 shrink-0 rounded-full px-3 text-base text-muted-foreground"
+              onClick={openBackup}
             >
-              回到今天
+              备份与恢复
             </Button>
-          )}
+          </div>
         </div>
 
         <div className="mt-5 grid grid-cols-[auto_1fr_auto] items-center gap-2">

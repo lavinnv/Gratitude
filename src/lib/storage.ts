@@ -14,7 +14,7 @@ export type JournalLoad = {
 
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 
-function isEntry(value: unknown): value is GratitudeEntry {
+export function isGratitudeEntry(value: unknown): value is GratitudeEntry {
   if (typeof value !== 'object' || value === null) return false
   const entry = value as Record<string, unknown>
   return (
@@ -33,7 +33,7 @@ export function loadEntries(): JournalLoad {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw === null) return { entries: [], unreadable: false }
     const parsed: unknown = JSON.parse(raw)
-    if (!Array.isArray(parsed) || !parsed.every(isEntry)) {
+    if (!Array.isArray(parsed) || !parsed.every(isGratitudeEntry)) {
       return { entries: [], unreadable: true }
     }
     return { entries: parsed, unreadable: false }
